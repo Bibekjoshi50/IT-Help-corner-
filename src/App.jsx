@@ -65,7 +65,7 @@ export default function App() {
 
   return <>
     <header className="header"><div className="container nav-container">
-      <a href="#home" className="logo" aria-label="IT Help Corner home"><span className="logo-badge">IT</span><span>IT Help Corner</span></a>
+      <a href="#home" className="logo" aria-label="IT Help Corner home"><img className="brand-logo" src="/IT-Help-corner-/assets/it-help-corner-logo.svg" alt="" /><span>IT Help Corner</span></a>
       <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
         <a href="#services" onClick={closeMenu}>Services</a><a href="#guides" onClick={closeMenu}>Guides</a><a href="#faq" onClick={closeMenu}>FAQ</a><a href="#contact" onClick={closeMenu}>Ask a Question</a>
       </nav>
@@ -85,7 +85,7 @@ export default function App() {
           <div className="search-box"><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search guides (e.g., Wi-Fi, Windows, Git, Printer)..." aria-label="Search guides" /><button className={query ? 'clear-btn' : 'clear-btn hidden'} type="button" onClick={() => setQuery('')} aria-label="Clear search">✕</button></div>
           <div className="filter-pills" aria-label="Filter guides by category">{categories.map((item) => <button key={item} className={`filter-pill ${category === item ? 'active' : ''}`} type="button" onClick={() => setCategory(item)} aria-pressed={category === item}>{categoryNames[item]}</button>)}</div>
         </div>
-        <div className="hero-visual"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1100&q=85" alt="Technology professional working on a laptop in a modern workspace" width="1100" height="760" fetchPriority="high" /></div>
+        <div className="hero-visual"><img src="/IT-Help-corner-/assets/it-help-corner-hero.svg" alt="IT Help Corner technology workspace with laptop and support tools" width="1000" height="620" fetchPriority="high" /></div>
       </div></section>
 
       <section id="services" className="section"><div className="container">
