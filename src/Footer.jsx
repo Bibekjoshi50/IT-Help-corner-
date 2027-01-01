@@ -2,19 +2,15 @@ import { useState } from 'react';
 
 const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' }
+  { label: 'Services', href: '#services' },
+  { label: 'Guides', href: '#guides' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'Ask a Question', href: '#contact' }
 ];
 
 const SOCIAL_LINKS = [
   { name: 'GitHub', href: 'https://github.com/Bibekjoshi50', glyph: 'GH', external: true },
-  { name: 'LinkedIn', href: '#linkedin', glyph: 'in' },
-  { name: 'Twitter', href: '#twitter', glyph: 'X' },
-  { name: 'Email', href: 'mailto:contact@bibekjoshi50.com.np', glyph: '@' },
-  { name: 'Instagram', href: '#instagram', glyph: 'IG' }
+  { name: 'Email', href: 'mailto:contact@bibekjoshi50.com.np', glyph: '@' }
 ];
 
 export default function Footer() {
@@ -44,11 +40,7 @@ export default function Footer() {
         <div className="footer-grid">
           <section className="footer-brand">
             <a className="footer-logo" href="#home" aria-label="IT Help Corner home">
-              <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs><linearGradient id="ihcHex" x1="0" y1="0" x2="48" y2="48"><stop offset="0%" stopColor="#22d3ee" /><stop offset="100%" stopColor="#6366f1" /></linearGradient></defs>
-                <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#111a29" stroke="url(#ihcHex)" strokeWidth="2.5" />
-                <text x="24" y="28" textAnchor="middle" fill="#e2e8f0" fontSize="12" fontWeight="700" fontFamily="system-ui, sans-serif">IHC</text>
-              </svg>
+              <img className="footer-brand-logo" src="/IT-Help-corner-/assets/it-help-corner-logo.svg" alt="" />
               <span>IT Help Corner</span>
             </a>
             <p className="footer-description">Your trusted corner for IT support, troubleshooting, and modern tech solutions.</p>
@@ -69,7 +61,7 @@ export default function Footer() {
             <p>📍 Dhangadhi, Nepal</p>
             <p><a href="mailto:contact@bibekjoshi50.com.np">✉️ contact@bibekjoshi50.com.np</a></p>
             <p><a href="#contact">📞 Phone / Message</a></p>
-            <span className="availability"><span aria-hidden="true" />Available for Freelance &amp; Full-time</span>
+            <span className="availability"><span aria-hidden="true" />Beginner-friendly IT guides &amp; support</span>
           </section>
 
           <section className="footer-column footer-newsletter">
@@ -90,8 +82,6 @@ export default function Footer() {
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} IT Help Corner. All rights reserved. Crafted with React &amp; CSS.</p>
           <div className="footer-legal">
-            <a href="#privacy">Privacy Policy</a><span aria-hidden="true">•</span>
-            <a href="#terms">Terms of Service</a><span aria-hidden="true">•</span>
             <button type="button" onClick={scrollToTop}>Back to Top ↑</button>
           </div>
         </div>
