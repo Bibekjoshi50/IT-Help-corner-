@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Footer from './Footer';
 
 const guides = [
   { id: 1, title: 'Fix Slow Wi-Fi on Windows 11', category: 'windows', readTime: '4 min read', summary: 'Quickly diagnose background downloads, update network drivers, and flush your DNS cache.', steps: ['Open Task Manager (Ctrl + Shift + Esc) and check whether an app is using all your bandwidth.', 'Open Command Prompt as Administrator and run: ipconfig /flushdns.', 'Restart your network adapter in Device Manager.', 'Switch to a 5 GHz Wi-Fi band if your router supports it.'] },
@@ -114,7 +115,7 @@ export default function App() {
       </div></section>
     </main>
 
-    <footer className="footer"><div className="container footer-content"><p>© {new Date().getFullYear()} IT Help Corner. Built with React.</p><div className="footer-links"><a href="#home">Back to top</a><a href="#guides">Guides</a><a href="#contact">Support</a></div></div></footer>
+    <Footer />
 
     {selectedGuide && <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button className="modal-backdrop" type="button" aria-label="Close guide preview" onClick={() => setSelectedGuide(null)} /><div className="modal-card"><button className="icon-btn modal-close" type="button" onClick={() => setSelectedGuide(null)} aria-label="Close guide">✕</button><span className="tag">{selectedGuide.category}</span><h3 id="modalTitle">{selectedGuide.title}</h3><p className="modal-summary">{selectedGuide.summary}</p><h4>Quick Steps</h4><ol className="modal-steps">{selectedGuide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div></div>}
     {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
