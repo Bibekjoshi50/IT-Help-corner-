@@ -1,50 +1,29 @@
-const menuToggle = document.getElementById("menuToggle");
-const mainNav = document.getElementById("mainNav");
-menuToggle.addEventListener("click", () => {
-  const open = mainNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.textContent = open ? "×" : "☰";
-});
-mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  mainNav.classList.remove("open");
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.textContent = "☰";
-}));
-
-document.getElementById("year").textContent = new Date().getFullYear();
-
-const chips = [...document.querySelectorAll(".filter-chip")];
-const cards = [...document.querySelectorAll(".article-card")];
-const searchInput = document.getElementById("searchInput");
-const emptyState = document.getElementById("emptyState");
-let activeFilter = "All";
-
-function updateArticles() {
-  const query = searchInput.value.trim().toLowerCase();
-  let visible = 0;
-  cards.forEach(card => {
-    const categoryMatch = activeFilter === "All" || card.dataset.category === activeFilter;
-    const text = (card.dataset.search + " " + card.innerText).toLowerCase();
-    const searchMatch = !query || text.includes(query);
-    const show = categoryMatch && searchMatch;
-    card.classList.toggle("hidden", !show);
-    if (show) visible++;
-  });
-  emptyState.hidden = visible !== 0;
-}
-chips.forEach(chip => chip.addEventListener("click", () => {
-  activeFilter = chip.dataset.filter;
-  chips.forEach(item => item.classList.toggle("selected", item === chip));
-  updateArticles();
-}));
-document.getElementById("searchForm").addEventListener("submit", event => {
-  event.preventDefault();
-  updateArticles();
-  document.getElementById("latest").scrollIntoView({behavior:"smooth"});
-});
-searchInput.addEventListener("input", updateArticles);
-document.querySelectorAll(".category-card").forEach(card => card.addEventListener("click", () => {
-  activeFilter = card.dataset.filter;
-  chips.forEach(item => item.classList.toggle("selected", item.dataset.filter === activeFilter));
-  updateArticles();
-}));
+const guides=[
+{id:1,title:"Fix Slow Wi-Fi on Windows 11",category:"windows",readTime:"4 min read",summary:"Quickly diagnose background downloads, update network drivers, and flush your DNS cache.",steps:["Open Task Manager (Ctrl + Shift + Esc) and check if an app is using all bandwidth.","Open Command Prompt as Administrator and run: ipconfig /flushdns.","Restart your network adapter in Device Manager.","Switch to a 5 GHz Wi-Fi band if your router supports it."]},
+{id:2,title:"Set Up Faster DNS (Cloudflare / Google)",category:"networking",readTime:"3 min read",summary:"Improve page load times and fix intermittent DNS server errors.",steps:["Open Settings > Network & Internet > Wi-Fi > Hardware properties.","Click Edit next to DNS server assignment and choose Manual.","Enable IPv4 and set Preferred DNS to 1.1.1.1 and Alternate to 8.8.8.8.","Save your changes and reconnect to Wi-Fi."]},
+{id:3,title:"Printer Offline? 5-Minute Fix",category:"hardware",readTime:"5 min read",summary:"Get your USB or wireless printer back online without reinstalling everything.",steps:["Make sure the printer and PC are connected to the same Wi-Fi network.","Open Services, find Print Spooler, and click Restart.","In Printers & Scanners, uncheck Use Printer Offline if enabled.","Print a test page to confirm the connection."]},
+{id:4,title:"Deploy a Static Site on GitHub Pages",category:"coding",readTime:"4 min read",summary:"Publish your HTML, CSS, and JavaScript project live in minutes for free.",steps:["Push index.html, styles.css, and script.js to a GitHub repository.","Open repository Settings and go to Pages.","Select the main branch and root folder for deployment.","Save and wait for your live URL to appear."]},
+{id:5,title:"Speed Up a Sluggish Laptop",category:"windows",readTime:"6 min read",summary:"Trim startup apps, clear temporary files, and free up drive space safely.",steps:["Disable unnecessary startup apps in Task Manager > Startup apps.","Run Storage Sense or Disk Cleanup to remove temporary files.","Check for pending Windows Updates and restart.","Ensure at least 15–20% of your SSD remains free."]},
+{id:6,title:"Share Files Between Two PCs on LAN",category:"networking",readTime:"5 min read",summary:"Transfer large files over your local Wi-Fi or Ethernet without USB drives.",steps:["Turn on Network Discovery and File Sharing in Advanced sharing settings.","Right-click the folder > Properties > Sharing > Share.","On the second PC, open File Explorer and enter the shared PC name.","Copy your files over the local network."]}
+];
+let activeCategory="all",searchQuery="";const $=id=>document.getElementById(id);
+const guidesGrid=$("guidesGrid"),resultsCount=$("resultsCount"),emptyState=$("emptyState"),searchInput=$("searchInput"),clearSearch=$("clearSearch");
+function renderGuides(){const q=searchQuery.trim().toLowerCase();const filtered=guides.filter(g=>(activeCategory==="all"||g.category===activeCategory)&&(!q||[g.title,g.summary,g.category,...g.steps].some(v=>v.toLowerCase().includes(q))));guidesGrid.replaceChildren();resultsCount.textContent=filtered.length===guides.length?"Showing all "+guides.length+" guides":"Showing "+filtered.length+" of "+guides.length+" guides";emptyState.classList.toggle("hidden",filtered.length!==0);
+filtered.forEach(guide=>{const card=document.createElement("article");card.className="card guide-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Open guide: "+guide.title);const info=document.createElement("div"),tag=document.createElement("span"),title=document.createElement("h3"),summary=document.createElement("p"),meta=document.createElement("div"),time=document.createElement("span"),action=document.createElement("span");tag.className="tag";tag.textContent=guide.category;title.textContent=guide.title;summary.textContent=guide.summary;meta.className="guide-meta";time.textContent=guide.readTime;action.textContent="View steps →";info.append(tag,title,summary);meta.append(time,action);card.append(info,meta);card.addEventListener("click",()=>openModal(guide));card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openModal(guide)}});guidesGrid.append(card)})}
+searchInput.addEventListener("input",e=>{searchQuery=e.target.value;clearSearch.classList.toggle("hidden",!searchQuery);renderGuides()});
+clearSearch.addEventListener("click",()=>{searchQuery="";searchInput.value="";clearSearch.classList.add("hidden");renderGuides();searchInput.focus()});
+$("filterPills").addEventListener("click",e=>{const btn=e.target.closest(".filter-pill");if(!btn)return;activeCategory=btn.dataset.category;document.querySelectorAll(".filter-pill").forEach(p=>{const active=p===btn;p.classList.toggle("active",active);p.setAttribute("aria-pressed",String(active))});renderGuides()});
+$("resetFiltersBtn").addEventListener("click",()=>{activeCategory="all";searchQuery="";searchInput.value="";clearSearch.classList.add("hidden");document.querySelectorAll(".filter-pill").forEach(p=>{const active=p.dataset.category==="all";p.classList.toggle("active",active);p.setAttribute("aria-pressed",String(active))});renderGuides()});
+const guideModal=$("guideModal");let lastFocusedElement=null;
+function openModal(guide){lastFocusedElement=document.activeElement;$("modalCategory").textContent=guide.category;$("modalTitle").textContent=guide.title;$("modalSummary").textContent=guide.summary;$("modalSteps").replaceChildren(...guide.steps.map(step=>{const li=document.createElement("li");li.textContent=step;return li}));guideModal.classList.remove("hidden");guideModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("closeModal").focus()}
+function closeModal(){if(guideModal.classList.contains("hidden"))return;guideModal.classList.add("hidden");guideModal.setAttribute("aria-hidden","true");document.body.style.overflow="";if(lastFocusedElement)lastFocusedElement.focus()}
+$("closeModal").addEventListener("click",closeModal);$("modalBackdrop").addEventListener("click",closeModal);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+document.querySelectorAll(".accordion-trigger").forEach(trigger=>trigger.addEventListener("click",()=>{const item=trigger.closest(".accordion-item"),open=!item.classList.contains("open");document.querySelectorAll(".accordion-item").forEach(el=>{el.classList.remove("open");el.querySelector(".accordion-trigger").setAttribute("aria-expanded","false");el.querySelector(".accordion-icon").textContent="+"});if(open){item.classList.add("open");trigger.setAttribute("aria-expanded","true");trigger.querySelector(".accordion-icon").textContent="−"}}));
+const themeToggle=$("themeToggle");function applyTheme(theme){const dark=theme==="dark";document.body.classList.toggle("dark",dark);themeToggle.textContent=dark?"☀️":"🌙";themeToggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");document.querySelector('meta[name="theme-color"]').content=dark?"#0b1120":"#f8fafc"}
+let savedTheme=null;try{savedTheme=localStorage.getItem("it-help-theme")}catch(e){}applyTheme(savedTheme==="dark"?"dark":"light");
+themeToggle.addEventListener("click",()=>{const theme=document.body.classList.contains("dark")?"light":"dark";applyTheme(theme);try{localStorage.setItem("it-help-theme",theme)}catch(e){}});
+const mobileMenuBtn=$("mobileMenuBtn"),navLinks=$("navLinks");function closeMenu(){navLinks.classList.remove("open");mobileMenuBtn.setAttribute("aria-expanded","false");mobileMenuBtn.setAttribute("aria-label","Open navigation menu");mobileMenuBtn.textContent="☰"}
+mobileMenuBtn.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");mobileMenuBtn.setAttribute("aria-expanded",String(open));mobileMenuBtn.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");mobileMenuBtn.textContent=open?"✕":"☰"});navLinks.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeMenu));window.addEventListener("resize",()=>{if(window.innerWidth>680)closeMenu()});
+let toastTimer;function showToast(message){const toast=$("toast");toast.textContent=message;toast.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.add("hidden"),5000)}
+$("supportForm").addEventListener("submit",e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;showToast("Demo preview ready, "+$("name").value.trim()+". Your "+$("topic").value+" request has not been sent. Connect a form service to receive submissions.")});
+$("year").textContent=new Date().getFullYear();renderGuides();
