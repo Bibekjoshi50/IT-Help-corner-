@@ -1,22 +1,239 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#071426" />
-    <meta name="description" content="IT Help Corner makes technology easier with practical IT support, clear troubleshooting guides, digital services and beginner-friendly learning." />
-    <meta name="keywords" content="IT support, computer troubleshooting, Wi-Fi help, web development, IT tutorials, Nepal" />
-    <meta property="og:title" content="IT Help Corner — Practical IT Help, Without the Jargon." />
-    <meta property="og:description" content="Step-by-step IT guides, troubleshooting fixes and friendly support for everyday technology." />
-    <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <title>IT Help Corner — Practical IT Help, Without the Jargon</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Help Corner — Guides, Tutorials & Support</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="header">
+    <div class="container nav-container">
+      <a href="#home" class="logo">
+        <span class="logo-badge">IT</span>
+        <span>IT Help Corner</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#services">Services</a>
+        <a href="#guides">Guides</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Ask a Question</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+          🌙
+        </button>
+        <a href="#contact" class="btn btn-primary btn-sm">Get Help</a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle menu">
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="container hero-content">
+      <span class="pill-badge">Fast • Clear • Beginner-Friendly</span>
+      <h1>Practical IT Help, Without the Jargon</h1>
+      <p class="hero-subtitle">
+        Step-by-step guides, troubleshooting fixes, and direct support for Windows,
+        networking, coding, and everyday tech problems.
+      </p>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search guides (e.g., Wi-Fi, Windows, Git, Printer)..."
+          aria-label="Search guides"
+        />
+        <button id="clearSearch" class="clear-btn hidden" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" data-category="all">All</button>
+        <button class="filter-pill" data-category="windows">Windows</button>
+        <button class="filter-pill" data-category="networking">Networking</button>
+        <button class="filter-pill" data-category="hardware">Hardware</button>
+        <button class="filter-pill" data-category="coding">Coding</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>How Can We Help?</h2>
+        <p>Quick access to the most common IT support areas.</p>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="card service-card">
+          <div class="service-icon">💻</div>
+          <h3>OS & Software</h3>
+          <p>Windows updates, app crashes, driver installs, and performance tuning.</p>
+        </div>
+        <div class="card service-card">
+          <div class="service-icon">🌐</div>
+          <h3>Wi-Fi & Network</h3>
+          <p>Slow internet fixes, DNS setup, router configuration, and LAN sharing.</p>
+        </div>
+        <div class="card service-card">
+          <div class="service-icon">🛠️</div>
+          <h3>Hardware & Setup</h3>
+          <p>Printer errors, laptop upgrades, battery care, and peripheral troubleshooting.</p>
+        </div>
+        <div class="card service-card">
+          <div class="service-icon">⌨️</div>
+          <h3>Web & Coding</h3>
+          <p>Git basics, GitHub Pages deployment, VS Code setup, and HTML/CSS tips.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Guides Section -->
+  <section id="guides" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Guides & Tutorials</h2>
+        <p id="resultsCount">Showing all guides</p>
+      </div>
+
+      <div class="grid grid-3" id="guidesGrid"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <p>No guides matched your search. Try a different keyword or category.</p>
+        <button id="resetFiltersBtn" class="btn btn-outline">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="section">
+    <div class="container container-sm">
+      <div class="section-header">
+        <h2>Frequently Asked Questions</h2>
+        <p>Quick answers to common questions before you send a request.</p>
+      </div>
+
+      <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+          <button class="accordion-trigger">
+            <span>Is all the help on IT Help Corner free?</span>
+            <span class="accordion-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Yes! All tutorials, troubleshooting guides, and basic Q&A support are completely free to use and share.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger">
+            <span>How quickly will I get a reply to my question?</span>
+            <span class="accordion-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Most questions receive a response within 24 hours. Including your device model and exact error message helps speed things up.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger">
+            <span>Can I request a new guide or tutorial?</span>
+            <span class="accordion-icon">+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Absolutely. Use the "Ask a Question" form below and select the topic you'd like covered.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / Ask a Question Section -->
+  <section id="contact" class="section section-alt">
+    <div class="container container-sm">
+      <div class="section-header">
+        <h2>Ask a Question</h2>
+        <p>Still stuck? Describe your issue and we'll point you to the right fix.</p>
+      </div>
+
+      <form id="supportForm" class="card form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" placeholder="e.g., Bibek" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="topic">Category</label>
+          <select id="topic">
+            <option value="Windows / OS">Windows / OS</option>
+            <option value="Networking / Wi-Fi">Networking / Wi-Fi</option>
+            <option value="Hardware / Printers">Hardware / Printers</option>
+            <option value="Coding / GitHub">Coding / GitHub</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Describe the Issue</label>
+          <textarea
+            id="message"
+            rows="4"
+            placeholder="Include any error messages or steps you already tried..."
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Submit Request</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© <span id="year"></span> IT Help Corner. Built with clean HTML, CSS & JS.</p>
+      <div class="footer-links">
+        <a href="#home">Back to top</a>
+        <a href="#guides">Guides</a>
+        <a href="#contact">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Guide Preview Modal -->
+  <div id="guideModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button id="closeModal" class="icon-btn modal-close" aria-label="Close modal">✕</button>
+      <span id="modalCategory" class="tag"></span>
+      <h3 id="modalTitle"></h3>
+      <p id="modalSummary" class="modal-summary"></p>
+      <h4>Quick Steps</h4>
+      <ol id="modalSteps" class="modal-steps"></ol>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
 </html>
