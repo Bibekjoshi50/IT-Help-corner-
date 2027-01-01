@@ -1,63 +1,122 @@
-import { useMemo, useState } from 'react';
-import {
-  ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleHelp,
-  Clock3, Code2, Cpu, GraduationCap, Headphones, Laptop, LifeBuoy, Menu,
-  MessageCircle, Moon, Search, Send, ShieldCheck, Sparkles, Sun, Wifi,
-  Wrench, X, Zap
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 const guides = [
-  {id:1,title:'Fix a Wi-Fi connection that keeps dropping',category:'Networking',level:'Beginner',time:'6 min',desc:'Work through the most common causes of unstable wireless connections.',steps:['Restart your router and device.','Forget the Wi-Fi network and reconnect.','Check whether other devices have the same issue.','Update your wireless adapter driver.']},
-  {id:2,title:'Make a slow Windows laptop feel faster',category:'Windows',level:'Beginner',time:'8 min',desc:'A practical checklist for improving everyday laptop performance.',steps:['Check Task Manager for apps using high resources.','Disable unnecessary startup apps.','Free up storage space.','Install pending system and driver updates.']},
-  {id:3,title:'Understand DNS and change DNS settings',category:'Networking',level:'Intermediate',time:'7 min',desc:'Learn what DNS does and how to troubleshoot name-resolution problems.',steps:['Open your network adapter settings.','Find the IPv4 DNS configuration.','Enter a trusted DNS provider address.','Reconnect and test a few websites.']},
-  {id:4,title:'Publish your first website with GitHub Pages',category:'Web Development',level:'Beginner',time:'10 min',desc:'Take a static website from your computer to a public URL.',steps:['Create a GitHub repository.','Add your HTML, CSS and JavaScript files.','Open repository Settings and Pages.','Choose the deployment branch and save.']},
-  {id:5,title:'Troubleshoot a printer that will not print',category:'Hardware',level:'Beginner',time:'5 min',desc:'Check the connection, queue, paper and driver before calling for help.',steps:['Check power, paper and connection.','Clear stuck jobs from the print queue.','Restart the printer and computer.','Check the correct printer and driver are selected.']},
-  {id:6,title:'Share files safely across a local network',category:'Networking',level:'Intermediate',time:'9 min',desc:'Set up basic LAN sharing and understand the permissions involved.',steps:['Connect devices to the same trusted network.','Enable network discovery and file sharing.','Share only the required folder.','Set appropriate account permissions.']}
+  { id: 1, title: 'Fix Slow Wi-Fi on Windows 11', category: 'windows', readTime: '4 min read', summary: 'Quickly diagnose background downloads, update network drivers, and flush your DNS cache.', steps: ['Open Task Manager (Ctrl + Shift + Esc) and check whether an app is using all your bandwidth.', 'Open Command Prompt as Administrator and run: ipconfig /flushdns.', 'Restart your network adapter in Device Manager.', 'Switch to a 5 GHz Wi-Fi band if your router supports it.'] },
+  { id: 2, title: 'Set Up Faster DNS (Cloudflare / Google)', category: 'networking', readTime: '3 min read', summary: 'Improve page load times and fix intermittent DNS server errors.', steps: ['Open Settings > Network & Internet > Wi-Fi > Hardware properties.', 'Click Edit next to DNS server assignment and choose Manual.', 'Enable IPv4 and set Preferred DNS to 1.1.1.1 and Alternate to 8.8.8.8.', 'Save your changes and reconnect to Wi-Fi.'] },
+  { id: 3, title: 'Printer Offline? 5-Minute Fix', category: 'hardware', readTime: '5 min read', summary: 'Get your USB or wireless printer back online without reinstalling everything.', steps: ['Make sure the printer and PC are connected to the same Wi-Fi network.', 'Open Services, find Print Spooler, and click Restart.', 'In Printers & Scanners, uncheck Use Printer Offline if enabled.', 'Print a test page to confirm the connection.'] },
+  { id: 4, title: 'Deploy a Static Site on GitHub Pages', category: 'coding', readTime: '4 min read', summary: 'Publish your HTML, CSS, and JavaScript project live in minutes for free.', steps: ['Push index.html, styles.css, and script.js to a GitHub repository.', 'Open repository Settings and go to Pages.', 'Select the main branch and root folder for deployment.', 'Save and wait for your live URL to appear.'] },
+  { id: 5, title: 'Speed Up a Sluggish Laptop', category: 'windows', readTime: '6 min read', summary: 'Trim startup apps, clear temporary files, and free up drive space safely.', steps: ['Disable unnecessary startup apps in Task Manager > Startup apps.', 'Run Storage Sense or Disk Cleanup to remove temporary files.', 'Check for pending Windows Updates and restart.', 'Ensure at least 15–20% of your SSD remains free.'] },
+  { id: 6, title: 'Share Files Between Two PCs on LAN', category: 'networking', readTime: '5 min read', summary: 'Transfer large files over your local Wi-Fi or Ethernet without USB drives.', steps: ['Turn on Network Discovery and File Sharing in Advanced sharing settings.', 'Right-click the folder > Properties > Sharing > Share.', 'On the second PC, open File Explorer and enter the shared PC name.', 'Copy your files over the local network.'] }
 ];
+const categories = ['all', 'windows', 'networking', 'hardware', 'coding'];
+const categoryNames = { all: 'All', windows: 'Windows', networking: 'Networking', hardware: 'Hardware', coding: 'Coding' };
 const services = [
-  {icon:Wrench,title:'Computer & laptop care',desc:'Setup, software issues, performance checks and practical troubleshooting.',tag:'Device support'},
-  {icon:Wifi,title:'Wi-Fi & networking',desc:'Router setup, connectivity, DNS, printer networking and LAN support.',tag:'Connectivity'},
-  {icon:Code2,title:'Websites & digital tools',desc:'Modern websites, portfolio pages, updates and practical web guidance.',tag:'Digital services'},
-  {icon:GraduationCap,title:'IT learning & training',desc:'Beginner-friendly lessons in computer skills, coding and productivity.',tag:'Learn with us'},
-  {icon:ShieldCheck,title:'Digital safety',desc:'Safer passwords, phishing awareness, account protection and backups.',tag:'Stay protected'},
-  {icon:Cpu,title:'Business IT setup',desc:'Office devices, printers, email, backups and everyday technology support.',tag:'For teams'}
+  ['💻', 'OS & Software', 'Windows updates, app crashes, driver installs, and performance tuning.'],
+  ['🌐', 'Wi-Fi & Network', 'Slow internet fixes, DNS setup, router configuration, and LAN sharing.'],
+  ['🛠️', 'Hardware & Setup', 'Printer errors, laptop upgrades, battery care, and peripheral troubleshooting.'],
+  ['⌨️', 'Web & Coding', 'Git basics, GitHub Pages deployment, VS Code setup, and HTML/CSS tips.']
 ];
 const faqs = [
-  ['Can I use the guides for free?','Yes. The guides and learning resources are designed to be freely accessible.'],
-  ['Can I request help for my computer or network?','Yes. Use the request form to describe the issue. This front-end demo stores a sample request only in your current browser.'],
-  ['Do you provide website development?','Website and digital support are part of the planned service offering. Contact the team to discuss scope and availability.'],
-  ['Is remote support available right now?','The site currently demonstrates the request experience. A secure remote-support workflow must be set up before live sessions are offered.']
+  ['Is all the help on IT Help Corner free?', 'Yes! All tutorials, troubleshooting guides, and basic Q&A support are completely free to use and share.'],
+  ['How quickly will I get a reply to my question?', 'Response times depend on availability. Including your device model and exact error message helps make troubleshooting easier.'],
+  ['Can I request a new guide or tutorial?', 'Absolutely. Use the Ask a Question section below to suggest a topic. This form is a front-end demo and does not send messages to a server.']
 ];
 
-function Logo(){return <a className="brand" href="#home"><span className="brand-mark"><Cpu size={21}/></span><span>IT Help<span className="brand-accent">Corner.</span></span></a>}
-function App(){
- const [dark,setDark]=useState(()=>localStorage.getItem('ihc-theme')==='dark');
- const [menu,setMenu]=useState(false),[query,setQuery]=useState(''),[category,setCategory]=useState('All');
- const [selected,setSelected]=useState(null),[faq,setFaq]=useState(0),[toast,setToast]=useState('');
- const [form,setForm]=useState({name:'',email:'',topic:'Computer / Laptop',message:''});
- const [ticket,setTicket]=useState('');
- const filtered=useMemo(()=>guides.filter(g=>(category==='All'||g.category===category)&&((g.title+' '+g.desc+' '+g.category).toLowerCase().includes(query.toLowerCase()))),[category,query]);
- const categories=['All','Windows','Networking','Hardware','Web Development'];
- const notify=(msg)=>{setToast(msg);window.setTimeout(()=>setToast(''),3200)};
- const toggleTheme=()=>{setDark(v=>{localStorage.setItem('ihc-theme',!v?'dark':'light');return !v})};
- const submit=(e)=>{e.preventDefault();const id='IHC-'+Math.random().toString(36).slice(2,8).toUpperCase();const data={...form,id,createdAt:new Date().toISOString()};const old=JSON.parse(localStorage.getItem('ihc-demo-requests')||'[]');localStorage.setItem('ihc-demo-requests',JSON.stringify([data,...old]));setTicket(id);setForm({name:'',email:'',topic:'Computer / Laptop',message:''});notify('Demo request saved in this browser.');};
- return <div className={dark?'app dark':'app'}>
-  <div className="announcement"><Sparkles size={14}/> Technology should feel simple. Let’s solve it together. <a href="#guides">Explore free guides <ArrowRight size={13}/></a></div>
-  <header className="header"><div className="nav-wrap"><Logo/><nav className={menu?'nav open':'nav'}><a href="#services" onClick={()=>setMenu(false)}>Services</a><a href="#guides" onClick={()=>setMenu(false)}>Knowledge hub</a><a href="#how" onClick={()=>setMenu(false)}>How it works</a><a href="#about" onClick={()=>setMenu(false)}>About</a></nav><div className="nav-tools"><button className="icon-button" onClick={toggleTheme} aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><a className="button button-small button-primary nav-cta" href="#request">Get support <ArrowUpRight size={15}/></a><button className="icon-button menu-toggle" onClick={()=>setMenu(!menu)} aria-label="Toggle navigation">{menu?<X/>:<Menu/>}</button></div></div></header>
-  <main>
-   <section className="hero" id="home"><div className="hero-grid"><div className="hero-copy"><div className="eyebrow"><span className="pulse-dot"/> YOUR FRIENDLY TECH SUPPORT HUB</div><h1>Technology, <span>made easier.</span></h1><p className="hero-lead">From everyday computer problems to smarter digital skills — get clear answers, practical guides and support that puts people first.</p><div className="hero-actions"><a className="button button-primary" href="#request">Get help with a problem <ArrowRight size={17}/></a><a className="text-link" href="#guides">Explore free guides <ChevronRight size={17}/></a></div><div className="hero-proof"><div className="proof-icons"><span><Laptop size={16}/></span><span><Wifi size={16}/></span><span><Code2 size={16}/></span></div><div><strong>Clear guidance. Practical solutions.</strong><small>Built for students, families and growing teams.</small></div></div></div>
-    <div className="hero-art"><div className="art-glow"/><img className="hero-photo" src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=88" alt="Technology professional working at a laptop" /><div className="float-card float-top"><span className="float-icon green"><ShieldCheck size={18}/></span><span><b>People-first support</b><small>Simple, helpful, human</small></span></div><div className="float-card float-bottom"><span className="float-icon blue"><Zap size={18}/></span><span><b>Learn as you solve</b><small>Guides for every skill level</small></span></div><div className="art-caption"><span className="caption-line"/> YOUR TECH, YOUR WAY</div></div>
-   </div><div className="hero-stats"><div><strong>01</strong><span>Understand the issue</span></div><div><strong>02</strong><span>Find a clear solution</span></div><div><strong>03</strong><span>Feel confident with tech</span></div><div className="stats-note"><span className="pulse-dot"/> SUPPORT THAT STARTS WITH YOU</div></div></section>
-   <section className="section services-section" id="services"><div className="section-heading"><div><div className="eyebrow">WHAT WE CAN HELP WITH</div><h2>One corner. <span>Many solutions.</span></h2></div><p>Useful technology support for everyday people, learners and modern businesses.</p></div><div className="service-grid">{services.map((s,i)=>{const Icon=s.icon;return <article className="service-card" key={s.title}><div className="service-top"><span className="service-icon"><Icon size={22}/></span><span className="service-number">0{i+1}</span></div><span className="service-tag">{s.tag}</span><h3>{s.title}</h3><p>{s.desc}</p><a href="#request" className="card-link">Explore support <ArrowUpRight size={16}/></a></article>})}</div></section>
-   <section className="section knowledge-section" id="guides"><div className="section-heading"><div><div className="eyebrow">THE KNOWLEDGE HUB</div><h2>Answers that <span>move you forward.</span></h2></div><p>Explore practical, step-by-step guides written to make technology easier to understand.</p></div><div className="guide-toolbar"><div className="guide-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search Wi-Fi, Windows, printers, coding..." aria-label="Search guides"/></div><div className="category-list">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={category===c?'category active':'category'}>{c}</button>)}</div></div><div className="guide-grid">{filtered.map(g=><button className="guide-card" key={g.id} onClick={()=>setSelected(g)}><div className="guide-meta"><span>{g.category}</span><span>{g.time} read</span></div><h3>{g.title}</h3><p>{g.desc}</p><div className="guide-bottom"><span>{g.level}</span><span className="guide-open">Read guide <ArrowUpRight size={16}/></span></div></button>)}</div>{filtered.length===0&&<div className="empty-state">No guides found. Try another search or category.</div>}<div className="center-action"><span>New guides are added as the knowledge hub grows.</span></div></section>
-   <section className="how-section" id="how"><div className="how-inner"><div className="how-copy"><div className="eyebrow">A SIMPLE WAY FORWARD</div><h2>Less frustration.<br/><span>More confidence.</span></h2><p>Good support is not just fixing a problem. It is helping you understand what happened and what to do next.</p><a href="#request" className="button button-light">Tell us what’s wrong <ArrowRight size={17}/></a></div><div className="steps-list"><div className="step"><span>01</span><div><h3>Tell us what you need</h3><p>Describe the device, issue or digital goal in your own words.</p></div><MessageCircle/></div><div className="step"><span>02</span><div><h3>Get a clear next step</h3><p>We help identify useful troubleshooting steps or the right service.</p></div><LifeBuoy/></div><div className="step"><span>03</span><div><h3>Learn and move forward</h3><p>Build confidence with understandable guidance and resources.</p></div><GraduationCap/></div></div></div></section>
-   <section className="section request-section" id="request"><div className="request-intro"><div className="eyebrow">WE’RE HERE TO HELP</div><h2>What can we <span>help you solve?</span></h2><p>Share a few details. We’ll make it easier to identify your next step.</p><div className="contact-note"><span className="contact-icon"><Headphones size={20}/></span><div><b>Not sure where to start?</b><small>That’s okay. Just describe what you’re experiencing.</small></div></div><div className="request-assurance"><ShieldCheck size={17}/> Your details stay in this browser demo only.</div></div><form className="request-form" onSubmit={submit}><div className="form-head"><div><span>SUPPORT REQUEST</span><h3>Tell us about it</h3></div><CircleHelp size={22}/></div><div className="form-row"><label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Enter your name"/></label><label>Email address<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label></div><label>What do you need help with?<select value={form.topic} onChange={e=>setForm({...form,topic:e.target.value})}><option>Computer / Laptop</option><option>Wi-Fi / Networking</option><option>Website / Software</option><option>Learning / Training</option><option>Business IT</option><option>Other</option></select></label><label>Describe your issue<textarea required rows="4" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} placeholder="Tell us what happened and what you have tried so far..."/></label><button className="button button-primary submit-button" type="submit">Create demo request <Send size={16}/></button><small className="form-disclaimer">Demo only — no email or server submission is made.</small>{ticket&&<div className="ticket-success"><Check size={18}/> Demo request saved. Reference: <b>{ticket}</b></div>}</form></section>
-   <section className="section faq-section" id="about"><div className="faq-intro"><div className="eyebrow">GOOD TO KNOW</div><h2>Questions? <span>We’ve got answers.</span></h2><p>Some quick information about IT Help Corner and how this experience works.</p></div><div className="faq-list">{faqs.map(([q,a],i)=><div className={'faq-item '+(faq===i?'expanded':'')} key={q}><button onClick={()=>setFaq(faq===i?-1:i)}><span>{q}</span>{faq===i?<X size={18}/>:<ChevronDown size={18}/>}</button>{faq===i&&<p>{a}</p>}</div>)}</div></section>
-   <section className="final-cta"><div><div className="eyebrow">YOUR NEXT STEP STARTS HERE</div><h2>Let’s make tech <span>work for you.</span></h2><p>Explore a guide, learn something new or tell us what you need help with.</p></div><a href="#request" className="button button-light">Get started <ArrowUpRight size={17}/></a></section>
-  </main>
-  <footer className="footer"><div className="footer-main"><div className="footer-brand"><Logo/><p>Making technology easier to understand, use and enjoy — one solution at a time.</p></div><div><b>Explore</b><a href="#services">Our services</a><a href="#guides">Knowledge hub</a><a href="#how">How it works</a></div><div><b>Get help</b><a href="#request">Request support</a><a href="#about">FAQs</a><a href="#home">Back to top</a></div><div className="footer-signoff"><span className="footer-orbit"><Cpu size={25}/></span><b>Technology, made easier.</b><small>Built for people, not just devices.</small></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} IT Help Corner. All rights reserved.</span><span>Made with care <span className="heart">♥</span> for curious minds.</span></div></footer>
-  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="guide-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)} aria-label="Close guide"><X/></button><span className="service-tag">{selected.category} · {selected.time} read</span><h2>{selected.title}</h2><p>{selected.desc}</p><h3>Step-by-step checklist</h3><ol>{selected.steps.map(s=><li key={s}>{s}</li>)}</ol><button className="button button-primary" onClick={()=>setSelected(null)}>Got it <Check size={16}/></button></div></div>}
-  {toast&&<div className="toast"><Check size={17}/>{toast}</div>}
- </div>
+export default function App() {
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem('it-help-theme') === 'dark'; } catch { return false; } });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [selectedGuide, setSelectedGuide] = useState(null);
+  const [openFaq, setOpenFaq] = useState(-1);
+  const [toast, setToast] = useState('');
+  const [form, setForm] = useState({ name: '', email: '', topic: 'Windows / OS', message: '' });
+
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1120' : '#f8fafc');
+    try { localStorage.setItem('it-help-theme', dark ? 'dark' : 'light'); } catch {}
+  }, [dark]);
+  useEffect(() => {
+    if (!selectedGuide) return;
+    const onKey = (event) => { if (event.key === 'Escape') setSelectedGuide(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedGuide]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(''), 4500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const filteredGuides = useMemo(() => guides.filter((guide) =>
+    (category === 'all' || guide.category === category) &&
+    [guide.title, guide.summary, guide.category, ...guide.steps].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  ), [category, query]);
+
+  const submitRequest = (event) => {
+    event.preventDefault();
+    setToast(`Demo preview ready, ${form.name.trim()}. Your ${form.topic} request has not been sent.`);
+    setForm({ name: '', email: '', topic: 'Windows / OS', message: '' });
+  };
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return <>
+    <header className="header"><div className="container nav-container">
+      <a href="#home" className="logo" aria-label="IT Help Corner home"><span className="logo-badge">IT</span><span>IT Help Corner</span></a>
+      <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
+        <a href="#services" onClick={closeMenu}>Services</a><a href="#guides" onClick={closeMenu}>Guides</a><a href="#faq" onClick={closeMenu}>FAQ</a><a href="#contact" onClick={closeMenu}>Ask a Question</a>
+      </nav>
+      <div className="nav-actions">
+        <button className="icon-btn" type="button" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title="Toggle theme">{dark ? '☀️' : '🌙'}</button>
+        <a href="#contact" className="btn btn-primary btn-sm">Get Help</a>
+        <button className="icon-btn mobile-only" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen}>{menuOpen ? '✕' : '☰'}</button>
+      </div>
+    </div></header>
+
+    <main>
+      <section id="home" className="hero"><div className="container hero-layout">
+        <div className="hero-content">
+          <span className="pill-badge">Fast • Clear • Beginner-Friendly</span>
+          <h1>Practical IT Help, Without the Jargon</h1>
+          <p className="hero-subtitle">Step-by-step guides, troubleshooting fixes, and direct support for Windows, networking, coding, and everyday tech problems.</p>
+          <div className="search-box"><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search guides (e.g., Wi-Fi, Windows, Git, Printer)..." aria-label="Search guides" /><button className={query ? 'clear-btn' : 'clear-btn hidden'} type="button" onClick={() => setQuery('')} aria-label="Clear search">✕</button></div>
+          <div className="filter-pills" aria-label="Filter guides by category">{categories.map((item) => <button key={item} className={`filter-pill ${category === item ? 'active' : ''}`} type="button" onClick={() => setCategory(item)} aria-pressed={category === item}>{categoryNames[item]}</button>)}</div>
+        </div>
+        <div className="hero-visual"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1100&q=85" alt="Technology professional working on a laptop in a modern workspace" width="1100" height="760" fetchPriority="high" /></div>
+      </div></section>
+
+      <section id="services" className="section"><div className="container">
+        <div className="section-header"><h2>How Can We Help?</h2><p>Quick access to the most common IT support areas.</p></div>
+        <div className="grid grid-4">{services.map(([icon, title, description]) => <article className="card service-card" key={title}><div className="service-icon" aria-hidden="true">{icon}</div><h3>{title}</h3><p>{description}</p></article>)}</div>
+      </div></section>
+
+      <section id="guides" className="section section-alt"><div className="container">
+        <div className="section-header"><h2>Featured Guides &amp; Tutorials</h2><p aria-live="polite">Showing {filteredGuides.length === guides.length && !query && category === 'all' ? 'all' : filteredGuides.length + ' of'} {guides.length} guides</p></div>
+        <div className="grid grid-3">{filteredGuides.map((guide) => <button type="button" className="card guide-card" key={guide.id} onClick={() => setSelectedGuide(guide)}><div><span className="tag">{guide.category}</span><h3>{guide.title}</h3><p>{guide.summary}</p></div><div className="guide-meta"><span>{guide.readTime}</span><span>View steps →</span></div></button>)}</div>
+        {filteredGuides.length === 0 && <div className="empty-state"><p>No guides matched your search. Try a different keyword or category.</p><button className="btn btn-outline" type="button" onClick={() => { setQuery(''); setCategory('all'); }}>Reset Filters</button></div>}
+      </div></section>
+
+      <section id="faq" className="section"><div className="container container-sm">
+        <div className="section-header"><h2>Frequently Asked Questions</h2><p>Quick answers to common questions before you send a request.</p></div>
+        <div className="accordion">{faqs.map(([question, answer], index) => <div className={`accordion-item ${openFaq === index ? 'open' : ''}`} key={question}><button className="accordion-trigger" type="button" aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? -1 : index)}><span>{question}</span><span className="accordion-icon" aria-hidden="true">{openFaq === index ? '−' : '+'}</span></button><div className="accordion-content"><p>{answer}</p></div></div>)}</div>
+      </div></section>
+
+      <section id="contact" className="section section-alt"><div className="container container-sm">
+        <div className="section-header"><h2>Ask a Question</h2><p>Still stuck? Describe your issue and we'll point you to the right fix.</p></div>
+        <form className="card form-card" onSubmit={submitRequest}>
+          <div className="form-row"><div className="form-group"><label htmlFor="name">Your Name</label><input id="name" name="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., Your name" autoComplete="name" required /></div><div className="form-group"><label htmlFor="email">Email Address</label><input id="email" name="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" autoComplete="email" required /></div></div>
+          <div className="form-group"><label htmlFor="topic">Category</label><select id="topic" name="topic" value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })}><option>Windows / OS</option><option>Networking / Wi-Fi</option><option>Hardware / Printers</option><option>Coding / GitHub</option><option>Other</option></select></div>
+          <div className="form-group"><label htmlFor="message">Describe the Issue</label><textarea id="message" name="message" rows="4" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Include any error messages or steps you already tried..." required /></div>
+          <button type="submit" className="btn btn-primary btn-full">Preview Request</button><p className="form-note">Demo form only: your request is not transmitted or stored.</p>
+        </form>
+      </div></section>
+    </main>
+
+    <footer className="footer"><div className="container footer-content"><p>© {new Date().getFullYear()} IT Help Corner. Built with React.</p><div className="footer-links"><a href="#home">Back to top</a><a href="#guides">Guides</a><a href="#contact">Support</a></div></div></footer>
+
+    {selectedGuide && <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button className="modal-backdrop" type="button" aria-label="Close guide preview" onClick={() => setSelectedGuide(null)} /><div className="modal-card"><button className="icon-btn modal-close" type="button" onClick={() => setSelectedGuide(null)} aria-label="Close guide">✕</button><span className="tag">{selectedGuide.category}</span><h3 id="modalTitle">{selectedGuide.title}</h3><p className="modal-summary">{selectedGuide.summary}</p><h4>Quick Steps</h4><ol className="modal-steps">{selectedGuide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div></div>}
+    {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
+  </>;
 }
-export default App;
