@@ -117,3 +117,11 @@ for all to authenticated using (public.is_admin()) with check (public.is_admin()
 -- IMPORTANT: after creating your first account, promote that account manually:
 -- update public.profiles set role = 'admin' where id = 'YOUR_AUTH_USER_UUID';
 -- Never put the Supabase service_role key in frontend code.
+
+-- Explicit table privileges; RLS still decides which rows each role can access.
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.support_requests to anon, authenticated;
+grant select, insert on public.contact_messages to anon, authenticated;
+grant select on public.guides, public.services to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.support_requests, public.guides, public.services, public.contact_messages to authenticated;
