@@ -105,7 +105,7 @@ export default function App() {
       <header className="modern-header">
         <div className="modern-container nav-row">
           <a href="#home" className="brand" aria-label="IT Help Corner home">
-            <img src="/IT-Help-corner-/assets/it-help-corner-logo.svg" alt="IT Help Corner logo" />
+            <img src="./assets/it-help-corner-logo.svg" alt="IT Help Corner logo" />
             <span><strong>IT Help Corner</strong><small>by Bibek Joshi</small></span>
           </a>
           <nav className={'main-nav' + (menuOpen ? ' is-open' : '')} aria-label="Main navigation">
@@ -145,7 +145,7 @@ export default function App() {
             <div className="hero-visual">
               <div className="hero-art-card">
                 <div className="art-card-top"><div className="window-dots"><i /><i /><i /></div><span className="operational"><span /> System Operational</span></div>
-                <img src="/IT-Help-corner-/assets/it-help-corner-hero.svg" alt="IT Help Corner technology workspace" />
+                <img src="./assets/it-help-corner-hero.svg" alt="IT Help Corner technology workspace" />
                 <div className="terminal-panel">
                   <p className="terminal-command">$ it-help --diagnose --quick</p>
                   <p>&gt; Checking network latency... <b>OK (14ms)</b></p>
@@ -188,7 +188,7 @@ export default function App() {
         <section id="troubleshooting" className="modern-section">
           <div className="modern-container">
             <div className="section-heading"><span>QUICK SOLUTIONS</span><h2>Common Troubleshooting</h2><p>Start with these practical checks for frequent computer and network problems.</p></div>
-            <div className="faq-list">
+            <div className="faq-list" id="faq">
               {faqs.map(([question, answer], index) => <article className={'faq-item' + (openFaq === index ? ' active' : '')} key={question}><button onClick={() => setOpenFaq(openFaq === index ? -1 : index)} aria-expanded={openFaq === index}><span><i>{index + 1}</i>{question}</span>{openFaq === index ? <ChevronDown /> : <ChevronRight />}</button>{openFaq === index && <p>{answer}</p>}</article>)}
             </div>
           </div>
