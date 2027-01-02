@@ -40,7 +40,7 @@ export default function Footer() {
         <div className="footer-grid">
           <section className="footer-brand">
             <a className="footer-logo" href="#home" aria-label="IT Help Corner home">
-              <img className="footer-brand-logo" src="/IT-Help-corner-/assets/it-help-corner-logo.svg" alt="" />
+              <img className="footer-brand-logo" src="./assets/it-help-corner-logo.svg" alt="" />
               <span>IT Help Corner</span>
             </a>
             <p className="footer-description">Your trusted corner for IT support, troubleshooting, and modern tech solutions.</p>
